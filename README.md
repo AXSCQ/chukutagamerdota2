@@ -1,14 +1,16 @@
-# Astro Starter Kit: Basics
+# Chukuta Gamer Dota 2
 
-```sh
-npm create astro@latest -- --template basics
-```
+Sitio web del torneo Chukuta Gamer Dota 2, un evento de esports realizado en La Paz, Bolivia. Este proyecto ha sido desarrollado con Astro y presenta un diseño inspirado en los colores vibrantes de La Paz.
+## 🏆 Características
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+- Diseño vibrante con colores inspirados en La Paz (turquesa, rosa, púrpura, dorado)
+- Brackets dinámicos para visualizar todas las fases del torneo
+- Calendario de eventos con navegación directa a las secciones de brackets
+- Perfiles de los 52 equipos participantes
+- Sistema de datos JS exportable para fácil actualización
+- Transmisiones en vivo y resultados en tiempo real
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+## 🚀 Estructura del Proyecto
 
 ```text
 /

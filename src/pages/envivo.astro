@@ -1,0 +1,385 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+
+// Obtener el ID del partido de la URL si existe
+const matchId = Astro.url.searchParams.get('match');
+
+// Datos de ejemplo para los partidos en vivo o próximos
+const liveMatches = [
+  {
+    id: '1',
+    team1: {
+      name: 'Infinity Esports',
+      logo: '/images/teams/team1.png',
+      score: 0
+    },
+    team2: {
+      name: 'Thunder Predator',
+      logo: '/images/teams/team2.png',
+      score: 0
+    },
+    status: 'upcoming', // 'live', 'upcoming', 'finished'
+    time: '14:00',
+    date: '2025-10-15',
+    format: 'Bo3',
+    stage: 'Fase de Grupos - Grupo A',
+    stream: 'https://www.twitch.tv/chukutagamer',
+    casters: ['Caster 1', 'Caster 2'],
+    currentGame: 0,
+    games: []
+  },
+  {
+    id: '2',
+    team1: {
+      name: 'Infamous Gaming',
+      logo: '/images/teams/team3.png',
+      score: 1
+    },
+    team2: {
+      name: 'Lava Esports',
+      logo: '/images/teams/team4.png',
+      score: 0
+    },
+    status: 'live',
+    time: '17:00',
+    date: '2025-10-15',
+    format: 'Bo3',
+    stage: 'Fase de Grupos - Grupo A',
+    stream: 'https://www.twitch.tv/chukutagamer',
+    casters: ['Caster 1', 'Caster 3'],
+    currentGame: 2,
+    games: [
+      { winner: 'team1', duration: '45:22', team1Picks: ['Juggernaut', 'Invoker', 'Mars', 'Rubick', 'Crystal Maiden'], team2Picks: ['Anti-Mage', 'Queen of Pain', 'Tidehunter', 'Earth Spirit', 'Disruptor'] },
+      { winner: null, duration: '32:15', team1Picks: ['Phantom Assassin', 'Storm Spirit', 'Axe', 'Lion', 'Witch Doctor'], team2Picks: ['Spectre', 'Lina', 'Centaur Warrunner', 'Earthshaker', 'Oracle'] }
+    ]
+  },
+  {
+    id: '3',
+    team1: {
+      name: 'Beastcoast',
+      logo: '/images/teams/team5.png',
+      score: 2
+    },
+    team2: {
+      name: 'Union Gaming',
+      logo: '/images/teams/team6.png',
+      score: 1
+    },
+    status: 'finished',
+    time: '14:00',
+    date: '2025-10-14',
+    format: 'Bo3',
+    stage: 'Fase de Grupos - Grupo B',
+    stream: 'https://www.twitch.tv/chukutagamer',
+    casters: ['Caster 2', 'Caster 3'],
+    currentGame: 3,
+    games: [
+      { winner: 'team1', duration: '38:45', team1Picks: ['Terrorblade', 'Ember Spirit', 'Enigma', 'Tusk', 'Shadow Demon'], team2Picks: ['Morphling', 'Puck', 'Beastmaster', 'Mirana', 'Lich'] },
+      { winner: 'team2', duration: '52:10', team1Picks: ['Phantom Lancer', 'Templar Assassin', 'Brewmaster', 'Rubick', 'Ancient Apparition'], team2Picks: ['Faceless Void', 'Storm Spirit', 'Dark Seer', 'Earth Spirit', 'Winter Wyvern'] },
+      { winner: 'team1', duration: '41:33', team1Picks: ['Anti-Mage', 'Lina', 'Mars', 'Earthshaker', 'Warlock'], team2Picks: ['Spectre', 'Death Prophet', 'Centaur Warrunner', 'Rubick', 'Dazzle'] }
+    ]
+  }
+];
+
+// Encontrar el partido seleccionado o usar el primero por defecto
+const selectedMatch = matchId 
+  ? liveMatches.find(match => match.id === matchId) || liveMatches[0]
+  : liveMatches[0];
+
+// Función para formatear la fecha
+const formatDate = (dateString: string): string => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('es-ES', { 
+    weekday: 'long', 
+    day: 'numeric', 
+    month: 'long',
+    year: 'numeric'
+  });
+};
+
+// Función para determinar el estado del partido
+const getMatchStatusText = (status: string): string => {
+  switch(status) {
+    case 'live': return 'EN VIVO';
+    case 'upcoming': return 'PRÓXIMAMENTE';
+    case 'finished': return 'FINALIZADO';
+    default: return 'PROGRAMADO';
+  }
+};
+
+// Función para determinar el color del estado
+const getStatusColor = (status: string): string => {
+  switch(status) {
+    case 'live': return 'bg-dota-red text-white';
+    case 'upcoming': return 'bg-dota-gold/30 text-dota-gold';
+    case 'finished': return 'bg-gray-700 text-gray-300';
+    default: return 'bg-gray-800 text-gray-300';
+  }
+};
+---
+
+<Layout title="En Vivo - Chukuta Gamer Dota 2">
+  <Navbar />
+  
+  <main class="pt-24 pb-16 bg-dota-dark">
+    <div class="container mx-auto px-4">
+      <h1 class="text-4xl md:text-5xl font-display font-bold text-dota-gold mb-4 text-center">
+        TRANSMISIÓN EN VIVO
+      </h1>
+      <p class="text-lg text-gray-300 max-w-3xl mx-auto text-center mb-16">
+        Sigue la transmisión en vivo de los partidos del torneo Chukuta Gamer Dota 2.
+      </p>
+      
+      <!-- Selector de partidos -->
+      <div class="mb-8 overflow-x-auto">
+        <div class="flex space-x-4 min-w-max pb-2">
+          {liveMatches.map(match => (
+            <a 
+              href={`/envivo?match=${match.id}`}
+              class={`flex items-center p-4 rounded-lg border ${match.id === selectedMatch.id ? 'border-dota-gold bg-dota-dark' : 'border-gray-800 bg-black/50 hover:border-gray-700'} transition-colors`}
+            >
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8">
+                  <img src={match.team1.logo} alt={match.team1.name} class="w-full h-full object-contain" />
+                </div>
+                <span class="text-white font-medium">{match.team1.name}</span>
+              </div>
+              
+              <div class="mx-4 text-center">
+                <div class="text-dota-gold font-bold">VS</div>
+                <div class={`text-xs px-2 py-1 rounded mt-1 ${getStatusColor(match.status)}`}>
+                  {getMatchStatusText(match.status)}
+                </div>
+              </div>
+              
+              <div class="flex items-center gap-3">
+                <span class="text-white font-medium">{match.team2.name}</span>
+                <div class="w-8 h-8">
+                  <img src={match.team2.logo} alt={match.team2.name} class="w-full h-full object-contain" />
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+      
+      <!-- Partido seleccionado -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Transmisión y detalles -->
+        <div class="lg:col-span-2">
+          <!-- Cabecera del partido -->
+          <div class="bg-gradient-to-r from-dota-dark to-black/80 backdrop-blur-sm p-6 rounded-lg border border-gray-800 mb-8">
+            <div class="flex flex-col md:flex-row items-center justify-between mb-6">
+              <div class="text-center md:text-left mb-4 md:mb-0">
+                <div class="text-gray-400 mb-1">{formatDate(selectedMatch.date)} - {selectedMatch.time}</div>
+                <div class="text-white font-medium">{selectedMatch.stage}</div>
+              </div>
+              
+              <div class={`px-4 py-2 rounded ${getStatusColor(selectedMatch.status)}`}>
+                {getMatchStatusText(selectedMatch.status)}
+              </div>
+            </div>
+            
+            <div class="flex flex-col md:flex-row items-center justify-between">
+              <div class="flex flex-col items-center mb-6 md:mb-0">
+                <div class="w-24 h-24 mb-2">
+                  <img src={selectedMatch.team1.logo} alt={selectedMatch.team1.name} class="w-full h-full object-contain" />
+                </div>
+                <h2 class="text-xl font-bold text-white">{selectedMatch.team1.name}</h2>
+              </div>
+              
+              <div class="flex items-center justify-center mb-6 md:mb-0">
+                <div class="text-4xl font-display font-bold text-dota-gold mx-4">{selectedMatch.team1.score}</div>
+                <div class="text-2xl font-display font-bold text-white mx-2">-</div>
+                <div class="text-4xl font-display font-bold text-dota-gold mx-4">{selectedMatch.team2.score}</div>
+              </div>
+              
+              <div class="flex flex-col items-center">
+                <div class="w-24 h-24 mb-2">
+                  <img src={selectedMatch.team2.logo} alt={selectedMatch.team2.name} class="w-full h-full object-contain" />
+                </div>
+                <h2 class="text-xl font-bold text-white">{selectedMatch.team2.name}</h2>
+              </div>
+            </div>
+            
+            <div class="mt-6 text-center text-sm text-gray-400">
+              <div class="mb-1">Formato: <span class="text-white">{selectedMatch.format}</span></div>
+              <div>Casters: <span class="text-white">{selectedMatch.casters.join(', ')}</span></div>
+            </div>
+          </div>
+          
+          <!-- Transmisión -->
+          <div class="bg-black rounded-lg overflow-hidden mb-8 aspect-video">
+            {selectedMatch.status === 'live' ? (
+              <div class="relative w-full h-0 pb-[56.25%]">
+                <iframe 
+                  src={`https://player.twitch.tv/?channel=chukutagamer&parent=${Astro.url.hostname}`}
+                  frameborder="0" 
+                  allowfullscreen="true" 
+                  scrolling="no" 
+                  class="absolute top-0 left-0 w-full h-full"
+                ></iframe>
+              </div>
+            ) : (
+              <div class="flex flex-col items-center justify-center h-full min-h-[400px] p-8">
+                <div class="text-4xl font-display font-bold text-dota-gold mb-4">
+                  {selectedMatch.status === 'upcoming' ? 'PRÓXIMAMENTE' : 'PARTIDO FINALIZADO'}
+                </div>
+                <p class="text-gray-400 text-center max-w-md">
+                  {selectedMatch.status === 'upcoming' 
+                    ? `La transmisión comenzará el ${formatDate(selectedMatch.date)} a las ${selectedMatch.time}.` 
+                    : 'Este partido ya ha finalizado. Puedes ver los resultados a continuación.'}
+                </p>
+                {selectedMatch.status === 'upcoming' && (
+                  <a 
+                    href={selectedMatch.stream} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    class="mt-6 bg-dota-red hover:bg-dota-red/80 text-white font-medium px-6 py-3 rounded transition-colors"
+                  >
+                    Ir al canal de Twitch
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+        
+        <!-- Historial de partidas -->
+        <div>
+          <div class="bg-gradient-to-r from-dota-dark to-black/80 backdrop-blur-sm p-6 rounded-lg border border-gray-800">
+            <h2 class="text-xl font-bold text-white mb-6">HISTORIAL DE PARTIDAS</h2>
+            
+            {selectedMatch.games.length > 0 ? (
+              <div class="space-y-6">
+                {selectedMatch.games.map((game, index) => (
+                  <div class={`p-4 rounded-lg ${game.winner ? (game.winner === 'team1' ? 'bg-gradient-to-r from-blue-900/30 to-transparent border border-blue-800/50' : 'bg-gradient-to-r from-red-900/30 to-transparent border border-red-800/50') : 'bg-gray-900/50 border border-gray-800'}`}>
+                    <div class="flex justify-between items-center mb-4">
+                      <div class="text-dota-gold font-medium">Partida {index + 1}</div>
+                      <div class="text-gray-400 text-sm">Duración: {game.duration}</div>
+                    </div>
+                    
+                    <div class="flex flex-col md:flex-row justify-between gap-4">
+                      <div class="flex-1">
+                        <div class="text-white mb-2 flex items-center">
+                          <div class="w-6 h-6 mr-2">
+                            <img src={selectedMatch.team1.logo} alt={selectedMatch.team1.name} class="w-full h-full object-contain" />
+                          </div>
+                          <span>{selectedMatch.team1.name}</span>
+                          {game.winner === 'team1' && (
+                            <span class="ml-2 text-xs bg-blue-900/50 text-blue-300 px-2 py-0.5 rounded">VICTORIA</span>
+                          )}
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-2">
+                          {game.team1Picks?.map(hero => (
+                            <div class="bg-blue-900/20 text-blue-300 text-xs px-2 py-1 rounded">
+                              {hero}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <div class="flex-1">
+                        <div class="text-white mb-2 flex items-center">
+                          <div class="w-6 h-6 mr-2">
+                            <img src={selectedMatch.team2.logo} alt={selectedMatch.team2.name} class="w-full h-full object-contain" />
+                          </div>
+                          <span>{selectedMatch.team2.name}</span>
+                          {game.winner === 'team2' && (
+                            <span class="ml-2 text-xs bg-red-900/50 text-red-300 px-2 py-0.5 rounded">VICTORIA</span>
+                          )}
+                        </div>
+                        <div class="flex flex-wrap gap-2 mt-2">
+                          {game.team2Picks?.map(hero => (
+                            <div class="bg-red-900/20 text-red-300 text-xs px-2 py-1 rounded">
+                              {hero}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                
+                {selectedMatch.status !== 'finished' && selectedMatch.currentGame < parseInt(selectedMatch.format.substring(2)) && (
+                  <div class="p-4 rounded-lg bg-gray-900/30 border border-gray-800 text-center">
+                    <div class="text-dota-gold font-medium mb-2">Partida {selectedMatch.games.length + 1}</div>
+                    <div class="text-gray-400 text-sm">
+                      {selectedMatch.status === 'live' ? 'En curso...' : 'Pendiente'}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div class="text-center py-8 text-gray-400">
+                No hay partidas jugadas aún
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      
+      <!-- Chat de Twitch (solo para partidos en vivo) -->
+      {selectedMatch.status === 'live' && (
+        <div class="mt-8">
+          <h2 class="text-xl font-bold text-white mb-4">CHAT EN VIVO</h2>
+          <div class="bg-black rounded-lg overflow-hidden h-[500px]">
+            <iframe
+              src={`https://www.twitch.tv/embed/chukutagamer/chat?parent=${Astro.url.hostname}`}
+              height="100%"
+              width="100%"
+              frameborder="0"
+            ></iframe>
+          </div>
+        </div>
+      )}
+    </div>
+  </main>
+  
+  <Footer />
+</Layout>
+
+<script>
+  // Animaciones con JavaScript
+  document.addEventListener('DOMContentLoaded', () => {
+    // Animar la aparición de los elementos
+    const animateElements = document.querySelectorAll('.bg-gradient-to-r');
+    
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -10% 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-in');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+    
+    animateElements.forEach(el => {
+      observer.observe(el);
+    });
+  });
+</script>
+
+<style>
+  .animate-in {
+    animation: fadeIn 0.5s ease forwards;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+// Navbar.astro
+---
+
+<header class="fixed w-full top-0 z-50 bg-lapaz-dark/90 backdrop-blur-md border-b border-lapaz-gold/20 shadow-lg">
+  <div class="container mx-auto px-4">
+    <div class="flex items-center justify-between h-20">
+      <!-- Logo -->
+      <a href="/" class="flex items-center">
+        <div class="flex items-center space-x-3">
+          <img src="/logosequipos/alcaldia.png" alt="GAMLP" class="w-8 h-8">
+          <div>
+            <h1 class="text-2xl font-display font-bold bg-gradient-bolivia bg-clip-text text-transparent">
+              Chukuta Gamer
+            </h1>
+            <p class="text-sm text-lapaz-turquoise">Dota 2 La Paz</p>
+          </div>
+        </div>
+      </a>
+      
+      <!-- Navigation Desktop -->
+      <nav class="hidden md:flex space-x-8">
+        <a href="/" class="nav-link hover:text-lapaz-gold transition-all duration-300 hover:shadow-lg hover:shadow-lapaz-gold/20">Inicio</a>
+        <a href="/equipos" class="nav-link hover:text-lapaz-turquoise transition-all duration-300 hover:shadow-lg hover:shadow-lapaz-turquoise/20">Equipos</a>
+        <a href="/calendario" class="nav-link hover:text-lapaz-pink transition-all duration-300 hover:shadow-lg hover:shadow-lapaz-pink/20">Calendario</a>
+        <a href="/brackets" class="nav-link hover:text-lapaz-purple transition-all duration-300 hover:shadow-lg hover:shadow-lapaz-purple/20">Brackets</a>
+        <a href="/envivo" class="nav-link hover:text-lapaz-orange transition-all duration-300 hover:shadow-lg hover:shadow-lapaz-orange/20">En Vivo</a>
+        <a href="/reglas" class="nav-link hover:text-lapaz-blue transition-all duration-300 hover:shadow-lg hover:shadow-lapaz-blue/20">Reglas</a>
+      </nav>
+      
+      <!-- Mobile Menu Button -->
+      <button id="mobile-menu-button" class="md:hidden text-white hover:text-dota-gold">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="md:hidden hidden bg-black/95 border-t border-gray-800">
+    <div class="container mx-auto px-4 py-4">
+      <nav class="flex flex-col space-y-4">
+        <a href="/" class="text-white hover:text-dota-gold transition-colors py-2">Inicio</a>
+        <a href="/equipos" class="text-white hover:text-dota-gold transition-colors py-2">Equipos</a>
+        <a href="/calendario" class="text-white hover:text-dota-gold transition-colors py-2">Calendario</a>
+        <a href="/brackets" class="text-white hover:text-dota-gold transition-colors py-2">Brackets</a>
+        <a href="/envivo" class="text-white hover:text-dota-gold transition-colors py-2">En Vivo</a>
+        <a href="/reglas" class="text-white hover:text-dota-gold transition-colors py-2">Reglas</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Mobile menu toggle
+  const mobileMenuButton = document.getElementById('mobile-menu-button');
+  const mobileMenu = document.getElementById('mobile-menu');
+  
+  mobileMenuButton?.addEventListener('click', () => {
+    mobileMenu?.classList.toggle('hidden');
+  });
+  
+  // Resaltar enlace activo
+  document.addEventListener('DOMContentLoaded', () => {
+    const currentPath = window.location.pathname;
+    const navLinks = document.querySelectorAll('nav a');
+    
+    navLinks.forEach(link => {
+      if (link.getAttribute('href') === currentPath) {
+        link.classList.add('text-dota-gold');
+        link.classList.remove('text-white');
+      }
+    });
+  });
+</script>

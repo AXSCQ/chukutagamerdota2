@@ -1,0 +1,860 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Footer from '../components/Footer.astro';
+import Navbar from '../components/Navbar.astro';
+
+// Importar datos de brackets
+import { getPhase1Data, getPhase2Data, getPhase3Data, getPhase4Data, getPhase5Data, sampleTeams } from '../data/bracketsData.js';
+
+// Obtener datos de todas las fases
+const phase1 = getPhase1Data();
+const phase2 = getPhase2Data();
+const phase3 = getPhase3Data();
+const phase4 = getPhase4Data();
+const phase5 = getPhase5Data();
+
+// Definir tipos para evitar errores de lint
+type Round = {
+  name: string;
+  matches: Match[];
+};
+
+type Match = {
+  id: string;
+  team1: Team;
+  team2: Team;
+  winner: string | null;
+  played: boolean;
+  format?: string;
+  location?: string;
+};
+
+type Team = {
+  id: string | null;
+  name: string;
+  logo: string;
+  seed: string;
+};
+
+// Formato del torneo actualizado para las 5 fases
+const tournamentFormat = [
+  {
+    stage: 'Fase 1',
+    description: '52 equipos - ELIMINACIÓN SIMPLE',
+    advancement: 'Los 32 equipos ganadores avanzan a la Fase 2.'
+  },
+  {
+    stage: 'Fase 2',
+    description: '32 equipos - ELIMINACIÓN SIMPLE',
+    advancement: 'Los 16 equipos ganadores avanzan a la Fase 3.'
+  },
+  {
+    stage: 'Fase 3',
+    description: '16 equipos - ELIMINACIÓN SIMPLE',
+    advancement: 'Los 8 equipos ganadores avanzan a los 8vos de final.'
+  },
+  {
+    stage: '8vos de final',
+    description: '8 equipos - AL MEJOR DE 3 (BO3)',
+    advancement: 'Los 2 equipos ganadores de las semifinales avanzan a la final.'
+  },
+  {
+    stage: 'FINAL PRESENCIAL',
+    description: 'LA PAZ - AL MEJOR DE 5 (BO5)',
+    advancement: 'El ganador se corona campeón del torneo Chukuta Gamer Dota 2.'
+  }
+];
+
+// Equipos de muestra para visualización
+const displayTeams = sampleTeams;
+---
+
+<Layout title="Brackets - Chukuta Gamer Dota 2">
+  <Navbar />
+  
+  <main class="pt-24 pb-16 relative">
+    <!-- Imagen de fondo con overlay -->
+    <div class="absolute inset-0 z-0 overflow-hidden">
+      <img 
+        src="/Fondos/fondogrupos.jpg" 
+        alt="Fondo Brackets" 
+        class="w-full h-full object-cover opacity-25"
+      />
+      <div class="absolute inset-0 bg-gradient-to-b from-lapaz-dark/80 via-lapaz-dark/70 to-black/90"></div>
+    </div>
+    
+    <div class="container mx-auto px-4 relative z-10">
+      <h1 class="text-4xl md:text-5xl font-display font-bold bg-gradient-bolivia bg-clip-text text-transparent mb-4 text-center">
+        BRACKETS DEL TORNEO
+      </h1>
+      <p class="text-lg text-gray-300 max-w-3xl mx-auto text-center mb-16">
+        Sigue el avance de los equipos en el torneo Chukuta Gamer Dota 2.
+      </p>
+      
+      <!-- Formato del Torneo -->
+      <section class="mb-16">
+        <h2 class="text-3xl font-display font-bold bg-gradient-bolivia bg-clip-text text-transparent mb-6 text-center">
+          FORMATO DEL TORNEO
+        </h2>
+        <div class="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          {tournamentFormat.map((format, index) => (
+            <div class="bg-lapaz-dark/80 backdrop-blur-sm p-6 rounded-lg border border-lapaz-turquoise/30 hover:border-lapaz-turquoise/70 transition-all transform hover:-translate-y-1 hover:shadow-lg hover:shadow-lapaz-turquoise/20">
+              <h3 class="text-xl font-bold text-lapaz-turquoise mb-3">{format.stage}</h3>
+              <p class="text-gray-300 mb-4">{format.description}</p>
+              <p class="text-sm text-gray-400">{format.advancement}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+      
+      <!-- Fase 1: 52 equipos - Eliminación simple -->
+      <section id="fase1" class="mb-16 scroll-mt-24">
+        <h2 class="text-3xl font-display font-bold bg-gradient-bolivia bg-clip-text text-transparent mb-6 text-center">
+          {phase1.name}: {phase1.description}
+        </h2>
+        
+        {phase1.rounds.map((round, roundIndex) => (
+          <div class="mb-16">
+            <h3 class="text-2xl font-bold text-lapaz-turquoise mb-6 text-center">{round.name}</h3>
+            
+            <!-- Bracket visual con líneas conectoras -->
+            <div class="overflow-x-auto">
+              <div class="min-w-[1200px] relative">
+                <!-- Logo central del torneo -->
+                <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
+                  <div class="w-32 h-32 bg-lapaz-dark/90 rounded-full border-4 border-lapaz-gold flex items-center justify-center">
+                    <img src="/logosequipos/dota2.png" alt="Dota 2" class="w-24 h-24 object-contain" />
+                  </div>
+                </div>
+                
+                <!-- Columna izquierda -->
+                <div class="flex justify-between">
+                  <div class="w-[45%] flex flex-col space-y-8">
+                    {round.matches.slice(0, Math.ceil(round.matches.length / 2)).map((match, matchIndex) => (
+                      <div class="relative">
+                        <!-- Línea conectora -->
+                        <div class="absolute right-0 top-1/2 w-16 h-px bg-lapaz-turquoise/50"></div>
+                        
+                        <!-- Equipo 1 vs Equipo 2 -->
+                        <div class="bg-lapaz-dark/80 backdrop-blur-sm rounded-lg overflow-hidden border border-lapaz-turquoise/30 hover:border-lapaz-pink/60 transition-all mr-16">
+                          <!-- Cabecera -->
+                          <div class="p-3 border-b border-lapaz-turquoise/20 bg-gradient-to-r from-lapaz-dark to-lapaz-dark/60">
+                            <h4 class="text-sm font-medium text-lapaz-turquoise">Partido {matchIndex + 1}</h4>
+                          </div>
+                          
+                          <!-- Equipo 1 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-8 h-8 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team1.logo} alt="Logo" class="w-6 h-6 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team1.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team1.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Separador -->
+                          <div class="h-px bg-lapaz-dark/80 mx-3"></div>
+                          
+                          <!-- Equipo 2 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-8 h-8 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team2.logo} alt="Logo" class="w-6 h-6 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team2.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team2.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Estado -->
+                          <div class="p-2 bg-lapaz-dark/50 text-center text-xs">
+                            {match.played ? (
+                              <span class="text-lapaz-turquoise font-medium">Finalizado</span>
+                            ) : (
+                              <span class="text-lapaz-pink font-medium">Pendiente</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <!-- Columna derecha -->
+                  <div class="w-[45%] flex flex-col space-y-8">
+                    {round.matches.slice(Math.ceil(round.matches.length / 2)).map((match, matchIndex) => (
+                      <div class="relative">
+                        <!-- Línea conectora -->
+                        <div class="absolute left-0 top-1/2 w-16 h-px bg-lapaz-turquoise/50"></div>
+                        
+                        <!-- Equipo 1 vs Equipo 2 -->
+                        <div class="bg-lapaz-dark/80 backdrop-blur-sm rounded-lg overflow-hidden border border-lapaz-turquoise/30 hover:border-lapaz-pink/60 transition-all ml-16">
+                          <!-- Cabecera -->
+                          <div class="p-3 border-b border-lapaz-turquoise/20 bg-gradient-to-r from-lapaz-dark/60 to-lapaz-dark">
+                            <h4 class="text-sm font-medium text-lapaz-turquoise text-right">Partido {matchIndex + Math.ceil(round.matches.length / 2) + 1}</h4>
+                          </div>
+                          
+                          <!-- Equipo 1 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-8 h-8 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team1.logo} alt="Logo" class="w-6 h-6 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team1.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team1.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Separador -->
+                          <div class="h-px bg-lapaz-dark/80 mx-3"></div>
+                          
+                          <!-- Equipo 2 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-8 h-8 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team2.logo} alt="Logo" class="w-6 h-6 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team2.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team2.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Estado -->
+                          <div class="p-2 bg-lapaz-dark/50 text-center text-xs">
+                            {match.played ? (
+                              <span class="text-lapaz-turquoise font-medium">Finalizado</span>
+                            ) : (
+                              <span class="text-lapaz-pink font-medium">Pendiente</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
+      
+      <!-- Fase 2: 32 equipos - Eliminación simple -->
+      <section id="fase2" class="mb-16 scroll-mt-24">
+        <h2 class="text-3xl font-display font-bold bg-gradient-bolivia bg-clip-text text-transparent mb-6 text-center">
+          {phase2.name}: {phase2.description}
+        </h2>
+        
+        {phase2.rounds.map((round, roundIndex) => (
+          <div class="mb-16">
+            <h3 class="text-2xl font-bold text-lapaz-turquoise mb-6 text-center">{round.name}</h3>
+            
+            <!-- Bracket visual con líneas conectoras -->
+            <div class="overflow-x-auto">
+              <div class="min-w-[1200px] relative">
+                <!-- Logo central del torneo -->
+                <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
+                  <div class="w-32 h-32 bg-lapaz-dark/90 rounded-full border-4 border-lapaz-gold flex items-center justify-center">
+                    <img src="/logosequipos/dota2.png" alt="Dota 2" class="w-24 h-24 object-contain" />
+                  </div>
+                </div>
+                
+                <!-- Columna izquierda -->
+                <div class="flex justify-between">
+                  <div class="w-[45%] flex flex-col space-y-8">
+                    {round.matches.slice(0, Math.ceil(round.matches.length / 2)).map((match, matchIndex) => (
+                      <div class="relative">
+                        <!-- Línea conectora -->
+                        <div class="absolute right-0 top-1/2 w-16 h-px bg-lapaz-turquoise/50"></div>
+                        
+                        <!-- Equipo 1 vs Equipo 2 -->
+                        <div class="bg-lapaz-dark/80 backdrop-blur-sm rounded-lg overflow-hidden border border-lapaz-turquoise/30 hover:border-lapaz-pink/60 transition-all mr-16">
+                          <!-- Cabecera -->
+                          <div class="p-3 border-b border-lapaz-turquoise/20 bg-gradient-to-r from-lapaz-dark to-lapaz-dark/60">
+                            <h4 class="text-sm font-medium text-lapaz-turquoise">Partido {matchIndex + 1}</h4>
+                          </div>
+                          
+                          <!-- Equipo 1 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-8 h-8 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team1.logo} alt="Logo" class="w-6 h-6 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team1.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team1.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Separador -->
+                          <div class="h-px bg-lapaz-dark/80 mx-3"></div>
+                          
+                          <!-- Equipo 2 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-8 h-8 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team2.logo} alt="Logo" class="w-6 h-6 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team2.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team2.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Estado -->
+                          <div class="p-2 bg-lapaz-dark/50 text-center text-xs">
+                            {match.played ? (
+                              <span class="text-lapaz-turquoise font-medium">Finalizado</span>
+                            ) : (
+                              <span class="text-lapaz-pink font-medium">Pendiente</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <!-- Columna derecha -->
+                  <div class="w-[45%] flex flex-col space-y-8">
+                    {round.matches.slice(Math.ceil(round.matches.length / 2)).map((match, matchIndex) => (
+                      <div class="relative">
+                        <!-- Línea conectora -->
+                        <div class="absolute left-0 top-1/2 w-16 h-px bg-lapaz-turquoise/50"></div>
+                        
+                        <!-- Equipo 1 vs Equipo 2 -->
+                        <div class="bg-lapaz-dark/80 backdrop-blur-sm rounded-lg overflow-hidden border border-lapaz-turquoise/30 hover:border-lapaz-pink/60 transition-all ml-16">
+                          <!-- Cabecera -->
+                          <div class="p-3 border-b border-lapaz-turquoise/20 bg-gradient-to-r from-lapaz-dark/60 to-lapaz-dark">
+                            <h4 class="text-sm font-medium text-lapaz-turquoise text-right">Partido {matchIndex + Math.ceil(round.matches.length / 2) + 1}</h4>
+                          </div>
+                          
+                          <!-- Equipo 1 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-8 h-8 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team1.logo} alt="Logo" class="w-6 h-6 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team1.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team1.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Separador -->
+                          <div class="h-px bg-lapaz-dark/80 mx-3"></div>
+                          
+                          <!-- Equipo 2 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-8 h-8 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team2.logo} alt="Logo" class="w-6 h-6 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team2.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team2.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Estado -->
+                          <div class="p-2 bg-lapaz-dark/50 text-center text-xs">
+                            {match.played ? (
+                              <span class="text-lapaz-turquoise font-medium">Finalizado</span>
+                            ) : (
+                              <span class="text-lapaz-pink font-medium">Pendiente</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
+      
+      <!-- Fase 3: 16 equipos - Eliminación simple -->
+      <section id="fase3" class="mb-16 scroll-mt-24">
+        <h2 class="text-3xl font-display font-bold bg-gradient-bolivia bg-clip-text text-transparent mb-6 text-center">
+          {phase3.name}: {phase3.description}
+        </h2>
+        
+        {phase3.rounds.map((round, roundIndex) => (
+          <div class="mb-16">
+            <h3 class="text-2xl font-bold text-lapaz-turquoise mb-6 text-center">{round.name}</h3>
+            
+            <!-- Bracket visual con líneas conectoras -->
+            <div class="overflow-x-auto">
+              <div class="min-w-[1200px] relative">
+                <!-- Logo central del torneo -->
+                <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
+                  <div class="w-32 h-32 bg-lapaz-dark/90 rounded-full border-4 border-lapaz-gold flex items-center justify-center">
+                    <img src="/logosequipos/dota2.png" alt="Dota 2" class="w-24 h-24 object-contain" />
+                  </div>
+                </div>
+                
+                <!-- Columna izquierda -->
+                <div class="flex justify-between">
+                  <div class="w-[45%] flex flex-col space-y-8">
+                    {round.matches.slice(0, Math.ceil(round.matches.length / 2)).map((match, matchIndex) => (
+                      <div class="relative">
+                        <!-- Línea conectora -->
+                        <div class="absolute right-0 top-1/2 w-16 h-px bg-lapaz-turquoise/50"></div>
+                        
+                        <!-- Equipo 1 vs Equipo 2 -->
+                        <div class="bg-lapaz-dark/80 backdrop-blur-sm rounded-lg overflow-hidden border border-lapaz-turquoise/30 hover:border-lapaz-pink/60 transition-all mr-16">
+                          <!-- Cabecera -->
+                          <div class="p-3 border-b border-lapaz-turquoise/20 bg-gradient-to-r from-lapaz-dark to-lapaz-dark/60">
+                            <h4 class="text-sm font-medium text-lapaz-turquoise">Partido {matchIndex + 1}</h4>
+                          </div>
+                          
+                          <!-- Equipo 1 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-8 h-8 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team1.logo} alt="Logo" class="w-6 h-6 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team1.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team1.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Separador -->
+                          <div class="h-px bg-lapaz-dark/80 mx-3"></div>
+                          
+                          <!-- Equipo 2 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-8 h-8 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team2.logo} alt="Logo" class="w-6 h-6 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team2.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team2.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Estado -->
+                          <div class="p-2 bg-lapaz-dark/50 text-center text-xs">
+                            {match.played ? (
+                              <span class="text-lapaz-turquoise font-medium">Finalizado</span>
+                            ) : (
+                              <span class="text-lapaz-pink font-medium">Pendiente</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <!-- Columna derecha -->
+                  <div class="w-[45%] flex flex-col space-y-8">
+                    {round.matches.slice(Math.ceil(round.matches.length / 2)).map((match, matchIndex) => (
+                      <div class="relative">
+                        <!-- Línea conectora -->
+                        <div class="absolute left-0 top-1/2 w-16 h-px bg-lapaz-turquoise/50"></div>
+                        
+                        <!-- Equipo 1 vs Equipo 2 -->
+                        <div class="bg-lapaz-dark/80 backdrop-blur-sm rounded-lg overflow-hidden border border-lapaz-turquoise/30 hover:border-lapaz-pink/60 transition-all ml-16">
+                          <!-- Cabecera -->
+                          <div class="p-3 border-b border-lapaz-turquoise/20 bg-gradient-to-r from-lapaz-dark/60 to-lapaz-dark">
+                            <h4 class="text-sm font-medium text-lapaz-turquoise text-right">Partido {matchIndex + Math.ceil(round.matches.length / 2) + 1}</h4>
+                          </div>
+                          
+                          <!-- Equipo 1 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-8 h-8 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team1.logo} alt="Logo" class="w-6 h-6 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team1.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team1.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Separador -->
+                          <div class="h-px bg-lapaz-dark/80 mx-3"></div>
+                          
+                          <!-- Equipo 2 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-8 h-8 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team2.logo} alt="Logo" class="w-6 h-6 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team2.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team2.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Estado -->
+                          <div class="p-2 bg-lapaz-dark/50 text-center text-xs">
+                            {match.played ? (
+                              <span class="text-lapaz-turquoise font-medium">Finalizado</span>
+                            ) : (
+                              <span class="text-lapaz-pink font-medium">Pendiente</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
+      
+      <!-- Fase 4: 8vos de final - Bo3 -->
+      <section id="fase4" class="mb-16 scroll-mt-24">
+        <h2 class="text-3xl font-display font-bold bg-gradient-bolivia bg-clip-text text-transparent mb-6 text-center">
+          {phase4.name}: {phase4.description}
+        </h2>
+        
+        {phase4.rounds.map((round, roundIndex) => (
+          <div class="mb-16">
+            <h3 class="text-2xl font-bold text-lapaz-turquoise mb-6 text-center">{round.name}</h3>
+            
+            <!-- Bracket visual con líneas conectoras -->
+            <div class="overflow-x-auto">
+              <div class="min-w-[1200px] relative">
+                <!-- Logo central del torneo -->
+                <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
+                  <div class="w-32 h-32 bg-lapaz-dark/90 rounded-full border-4 border-lapaz-gold flex items-center justify-center">
+                    <img src="/logosequipos/dota2.png" alt="Dota 2" class="w-24 h-24 object-contain" />
+                  </div>
+                </div>
+                
+                <!-- Columna izquierda -->
+                <div class="flex justify-between">
+                  <div class="w-[45%] flex flex-col space-y-12">
+                    {round.matches.slice(0, Math.ceil(round.matches.length / 2)).map((match, matchIndex) => (
+                      <div class="relative">
+                        <!-- Línea conectora -->
+                        <div class="absolute right-0 top-1/2 w-16 h-px bg-lapaz-turquoise/50"></div>
+                        
+                        <!-- Equipo 1 vs Equipo 2 -->
+                        <div class="bg-lapaz-dark/80 backdrop-blur-sm rounded-lg overflow-hidden border border-lapaz-turquoise/30 hover:border-lapaz-pink/60 transition-all mr-16">
+                          <!-- Cabecera -->
+                          <div class="p-3 border-b border-lapaz-turquoise/20 bg-gradient-to-r from-lapaz-dark to-lapaz-dark/60 flex justify-between items-center">
+                            <h4 class="text-sm font-medium text-lapaz-turquoise">Partido {matchIndex + 1}</h4>
+                            <span class="text-lapaz-pink font-medium text-xs">{match.format || 'Bo3'}</span>
+                          </div>
+                          
+                          <!-- Equipo 1 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-10 h-10 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team1.logo} alt="Logo" class="w-8 h-8 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team1.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team1.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Separador -->
+                          <div class="h-px bg-lapaz-dark/80 mx-3"></div>
+                          
+                          <!-- Equipo 2 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-10 h-10 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team2.logo} alt="Logo" class="w-8 h-8 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team2.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team2.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Estado -->
+                          <div class="p-2 bg-lapaz-dark/50 text-center text-xs">
+                            {match.played ? (
+                              <span class="text-lapaz-turquoise font-medium">Finalizado</span>
+                            ) : (
+                              <span class="text-lapaz-pink font-medium">Pendiente</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <!-- Columna derecha -->
+                  <div class="w-[45%] flex flex-col space-y-12">
+                    {round.matches.slice(Math.ceil(round.matches.length / 2)).map((match, matchIndex) => (
+                      <div class="relative">
+                        <!-- Línea conectora -->
+                        <div class="absolute left-0 top-1/2 w-16 h-px bg-lapaz-turquoise/50"></div>
+                        
+                        <!-- Equipo 1 vs Equipo 2 -->
+                        <div class="bg-lapaz-dark/80 backdrop-blur-sm rounded-lg overflow-hidden border border-lapaz-turquoise/30 hover:border-lapaz-pink/60 transition-all ml-16">
+                          <!-- Cabecera -->
+                          <div class="p-3 border-b border-lapaz-turquoise/20 bg-gradient-to-r from-lapaz-dark/60 to-lapaz-dark flex justify-between items-center">
+                            <h4 class="text-sm font-medium text-lapaz-turquoise">Partido {matchIndex + Math.ceil(round.matches.length / 2) + 1}</h4>
+                            <span class="text-lapaz-pink font-medium text-xs">{match.format || 'Bo3'}</span>
+                          </div>
+                          
+                          <!-- Equipo 1 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-10 h-10 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team1.logo} alt="Logo" class="w-8 h-8 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team1.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team1.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Separador -->
+                          <div class="h-px bg-lapaz-dark/80 mx-3"></div>
+                          
+                          <!-- Equipo 2 -->
+                          <div class="p-3 flex items-center justify-between">
+                            <div class="flex items-center">
+                              <div class="w-10 h-10 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-2">
+                                <img src={match.team2.logo} alt="Logo" class="w-8 h-8 object-contain" />
+                              </div>
+                              <div>
+                                <p class="font-medium text-sm">{match.team2.name}</p>
+                              </div>
+                            </div>
+                            {match.played && match.winner === match.team2.id ? (
+                              <span class="text-green-500 text-xs font-medium">✓</span>
+                            ) : null}
+                          </div>
+                          
+                          <!-- Estado -->
+                          <div class="p-2 bg-lapaz-dark/50 text-center text-xs">
+                            {match.played ? (
+                              <span class="text-lapaz-turquoise font-medium">Finalizado</span>
+                            ) : (
+                              <span class="text-lapaz-pink font-medium">Pendiente</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
+      
+      <!-- Fase 5: Final - Bo5 -->
+      <section id="fase5" class="mb-16 scroll-mt-24">
+        <h2 class="text-3xl font-display font-bold bg-gradient-bolivia bg-clip-text text-transparent mb-6 text-center">
+          {phase5.name}: {phase5.description}
+        </h2>
+        
+        {phase5.rounds.map((round, roundIndex) => (
+          <div class="mb-16">
+            <h3 class="text-2xl font-bold text-lapaz-turquoise mb-6 text-center">{round.name}</h3>
+            
+            <!-- Bracket visual con logo central destacado -->
+            <div class="overflow-x-auto">
+              <div class="min-w-[1200px] relative">
+                <!-- Logo central del torneo destacado para la final -->
+                <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
+                  <div class="w-40 h-40 bg-lapaz-dark/90 rounded-full border-4 border-lapaz-gold shadow-lg shadow-lapaz-gold/30 flex items-center justify-center animate-pulse-gold">
+                    <img src="/logosequipos/dota2.png" alt="Dota 2" class="w-32 h-32 object-contain animate-float" />
+                  </div>
+                  <div class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 bg-lapaz-gold/90 text-lapaz-dark font-bold text-sm px-4 py-1 rounded-full whitespace-nowrap animate-pulse">
+                    GRAN FINAL
+                  </div>
+                </div>
+                
+                <!-- Contenedor de la final -->
+                <div class="flex justify-between items-center min-h-[300px]">
+                  <!-- Equipo 1 - Lado izquierdo -->
+                  <div class="w-[45%] relative">
+                    <div class="absolute right-0 top-1/2 w-16 h-px bg-lapaz-gold"></div>
+                    
+                    {round.matches.map((match) => (
+                      <div class="bg-lapaz-dark/80 backdrop-blur-sm rounded-lg overflow-hidden border-2 border-lapaz-pink/50 hover:border-lapaz-gold transition-all mr-16 shadow-md hover:shadow-lapaz-gold/30">
+                        <div class="p-4 border-b border-lapaz-pink/30 flex justify-between items-center bg-gradient-to-r from-lapaz-pink/20 to-lapaz-turquoise/20">
+                          <h4 class="text-base font-medium text-lapaz-pink">FINALISTA</h4>
+                          <span class="text-lapaz-gold font-medium">{match.format || 'Bo5'}</span>
+                        </div>
+                        
+                        <div class="p-3 text-center bg-lapaz-dark/50">
+                          <span class="text-lapaz-gold font-medium">{match.location} - PRESENCIAL</span>
+                        </div>
+                        
+                        <!-- Equipo 1 -->
+                        <div class="p-5 flex items-center justify-between">
+                          <div class="flex items-center">
+                            <div class="w-16 h-16 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-4 border-2 border-lapaz-gold/50">
+                              <img src={match.team1.logo} alt="Logo" class="w-14 h-14 object-contain" />
+                            </div>
+                            <div>
+                              <p class="font-bold text-xl">{match.team1.name}</p>
+                              <p class="text-sm text-lapaz-gold">{match.team1.seed}</p>
+                            </div>
+                          </div>
+                          {match.played && match.winner === match.team1.id ? (
+                            <span class="text-lapaz-gold text-base font-bold">CAMPEÓN</span>
+                          ) : null}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <!-- Equipo 2 - Lado derecho -->
+                  <div class="w-[45%] relative">
+                    <div class="absolute left-0 top-1/2 w-16 h-px bg-lapaz-gold"></div>
+                    
+                    {round.matches.map((match) => (
+                      <div class="bg-lapaz-dark/80 backdrop-blur-sm rounded-lg overflow-hidden border-2 border-lapaz-pink/50 hover:border-lapaz-gold transition-all ml-16 shadow-md hover:shadow-lapaz-gold/30">
+                        <div class="p-4 border-b border-lapaz-pink/30 flex justify-between items-center bg-gradient-to-r from-lapaz-turquoise/20 to-lapaz-pink/20">
+                          <span class="text-lapaz-gold font-medium">{match.format || 'Bo5'}</span>
+                          <h4 class="text-base font-medium text-lapaz-pink">FINALISTA</h4>
+                        </div>
+                        
+                        <div class="p-3 text-center bg-lapaz-dark/50">
+                          <span class="text-lapaz-gold font-medium">{match.location} - PRESENCIAL</span>
+                        </div>
+                        
+                        <!-- Equipo 2 -->
+                        <div class="p-5 flex items-center justify-between">
+                          <div class="flex items-center">
+                            <div class="w-16 h-16 rounded-full overflow-hidden bg-lapaz-dark flex items-center justify-center mr-4 border-2 border-lapaz-gold/50">
+                              <img src={match.team2.logo} alt="Logo" class="w-14 h-14 object-contain" />
+                            </div>
+                            <div>
+                              <p class="font-bold text-xl">{match.team2.name}</p>
+                              <p class="text-sm text-lapaz-gold">{match.team2.seed}</p>
+                            </div>
+                          </div>
+                          {match.played && match.winner === match.team2.id ? (
+                            <span class="text-lapaz-gold text-base font-bold">CAMPEÓN</span>
+                          ) : null}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                
+                <!-- Estado del partido -->
+                <div class="mt-8 max-w-md mx-auto">
+                  {round.matches.map((match) => (
+                    <div class="p-4 bg-lapaz-dark/70 text-center rounded-lg border border-lapaz-gold/30">
+                      {match.played ? (
+                        <span class="text-lapaz-gold font-medium text-lg">Partido finalizado</span>
+                      ) : (
+                        <span class="text-lapaz-pink font-medium text-lg">Por disputarse</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
+      
+      <!-- Nota sobre actualizaciones -->
+      <div class="max-w-4xl mx-auto text-center mb-8 p-6 bg-lapaz-dark/50 backdrop-blur-sm rounded-lg border border-lapaz-turquoise/20">
+        <p class="text-gray-300">
+          Los brackets se actualizarán conforme avance el torneo. Sigue nuestras redes sociales para estar al tanto de los resultados.        
+        </p>
+      </div>
+    </div>
+  </main>
+  
+  <Footer />
+</Layout>
+
+<script>
+  // Animaciones con JavaScript
+  document.addEventListener('DOMContentLoaded', () => {
+    const bracketMatches = document.querySelectorAll('.bracket-match');
+    
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -10% 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-in');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+    
+    bracketMatches.forEach(match => {
+      observer.observe(match);
+    });
+  });
+</script>
+
+<style>
+  .bracket-match {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  
+  .bracket-match.animate-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>

@@ -1,0 +1,167 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { tournamentStructure, getTeamById } from '../../data/tournamentData.js';
+
+// Función requerida para rutas dinámicas en Astro
+export async function getStaticPaths() {
+  // Generar una ruta para cada fase del torneo
+  return tournamentStructure.phases.map(phase => ({
+    params: { id: phase.id },
+    props: { phase }
+  }));
+}
+
+// Recibir la fase como prop desde getStaticPaths
+const { phase } = Astro.props;
+
+// Función para formatear la fecha
+const formatDate = (dateString: string): string => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('es-ES', { 
+    weekday: 'long', 
+    day: 'numeric', 
+    month: 'long',
+    year: 'numeric'
+  });
+};
+---
+
+<Layout title={`${phase.name} - Chukuta Gamer Dota 2`}>
+  <Navbar />
+  
+  <main class="pt-24 pb-16 bg-gradient-to-b from-lapaz-dark to-black">
+    <div class="container mx-auto px-4">
+      <div class="max-w-4xl mx-auto">
+        <!-- Encabezado de la fase -->
+        <div class="mb-12 text-center">
+          <h1 class="text-4xl md:text-5xl font-display font-bold bg-gradient-bolivia bg-clip-text text-transparent mb-4">
+            {phase.name}
+          </h1>
+          <p class="text-xl text-lapaz-turquoise font-medium mb-2">
+            {formatDate(phase.startDate)}
+          </p>
+          <div class="inline-block bg-lapaz-pink/20 text-white text-sm px-4 py-2 rounded-full mb-6">
+            {phase.format}
+          </div>
+          <p class="text-2xl font-bold text-white mb-8">
+            {phase.description}
+          </p>
+          {phase.isPresential && (
+            <div class="bg-lapaz-gold/10 p-4 rounded-lg inline-block">
+              <p class="text-lapaz-pink font-medium">Evento presencial en {phase.location}</p>
+            </div>
+          )}
+        </div>
+        
+        <!-- Información de la fase -->
+        <div class="bg-gradient-to-r from-lapaz-dark to-black/80 backdrop-blur-sm p-8 rounded-lg border border-lapaz-gold/30 mb-12">
+          <h2 class="text-2xl font-display font-bold text-lapaz-gold mb-6">Información importante</h2>
+          
+          <div class="space-y-4 text-white">
+            <p>
+              <span class="font-bold">Formato:</span> {phase.format}
+            </p>
+            <p>
+              <span class="font-bold">Fecha de inicio:</span> {formatDate(phase.startDate)}
+            </p>
+            <p>
+              <span class="font-bold">Horarios:</span> Los equipos participantes coordinarán los horarios específicos de sus partidas.
+            </p>
+            
+            {phase.id === 'phase1' && (
+              <div class="mt-6">
+                <p class="font-bold text-lapaz-turquoise mb-2">Fase inicial:</p>
+                <p>En esta fase participan los 52 equipos inscritos en formato de eliminación simple.</p>
+              </div>
+            )}
+            
+            {phase.id === 'phase5' && (
+              <div class="mt-6">
+                <p class="font-bold text-lapaz-pink mb-2">Final presencial:</p>
+                <p>La gran final se jugará de manera presencial en La Paz, al mejor de 5 partidas (Bo5).</p>
+                <p class="mt-2">Los finalistas recibirán información detallada sobre la sede y los horarios.</p>
+              </div>
+            )}
+          </div>
+        </div>
+        
+        <!-- Equipos participantes -->
+        <div class="bg-black/30 p-8 rounded-lg mb-12">
+          <h2 class="text-2xl font-display font-bold text-lapaz-gold mb-6">Equipos participantes</h2>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {Array.from({ length: phase.id === 'phase1' ? 4 : 2 }).map((_, index) => (
+              <div class="bg-lapaz-dark/50 p-4 rounded-lg border border-lapaz-gold/20 flex items-center gap-4">
+                <div class="w-16 h-16">
+                  <img src="/logosequipos/dota2.png" alt="Equipo" class="w-full h-full object-contain" />
+                </div>
+                <div>
+                  <p class="text-white font-medium">Por definirse</p>
+                  <p class="text-gray-400 text-sm">Equipo {index + 1}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          <div class="mt-8 text-center">
+            <p class="text-gray-300 mb-4">
+              Los equipos participantes se mostrarán aquí una vez definidos los clasificados.
+            </p>
+          </div>
+        </div>
+        
+        <!-- Reglas específicas -->
+        <div class="bg-gradient-to-r from-lapaz-dark to-black/80 backdrop-blur-sm p-8 rounded-lg border border-lapaz-gold/30">
+          <h2 class="text-2xl font-display font-bold text-lapaz-gold mb-6">Reglas específicas</h2>
+          
+          <div class="space-y-4 text-white">
+            <p>
+              <span class="font-bold">Formato de juego:</span> {phase.format}
+            </p>
+            <p>
+              <span class="font-bold">Tiempo de espera:</span> 15 minutos máximo
+            </p>
+            <p>
+              <span class="font-bold">Pausas:</span> 5 minutos máximo por equipo
+            </p>
+            <p>
+              <span class="font-bold">Comunicación:</span> Los capitanes de cada equipo deben estar en el servidor de Discord oficial
+            </p>
+            
+            {phase.id === 'phase5' && (
+              <div class="mt-6 p-4 bg-lapaz-pink/10 rounded-lg">
+                <p class="font-bold text-lapaz-pink mb-2">Reglas especiales para la final:</p>
+                <ul class="list-disc pl-5 space-y-2">
+                  <li>Los equipos deben presentarse 1 hora antes del inicio programado</li>
+                  <li>Se permitirá un sustituto por equipo en caso de emergencia</li>
+                  <li>La final será transmitida en vivo por los canales oficiales</li>
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
+        
+        <!-- Botón para volver al calendario -->
+        <div class="mt-12 text-center">
+          <a 
+            href="/calendario" 
+            class="inline-block bg-lapaz-dark hover:bg-lapaz-dark/80 border border-lapaz-gold/30 hover:border-lapaz-gold text-white font-medium px-6 py-3 rounded transition-colors"
+          >
+            Volver al calendario
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <Footer />
+</Layout>
+
+<style>
+  /* Gradiente para los textos */
+  .bg-gradient-bolivia {
+    background: linear-gradient(to right, #00D1B2, #FF3860, #FFDD57);
+  }
+</style>

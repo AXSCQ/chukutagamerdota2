@@ -1,0 +1,151 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import { teams, getTeamsByGroup } from '../data/tournament.js';
+
+---
+
+<Layout title="Equipos - Chukuta Gamer Dota 2">
+  <Navbar />
+  
+  <main class="pt-20">
+    <!-- Sección Hero -->
+    <section class="bg-gradient-to-br from-lapaz-primary via-lapaz-dark to-lapaz-primary py-16 relative overflow-hidden">
+      <!-- Patrón de fondo animado -->
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute inset-0 bg-gradient-lapaz bg-300% animate-gradient"></div>
+      </div>
+      
+      <div class="container mx-auto px-4 text-center relative z-10">
+        <div class="flex items-center justify-center mb-6">
+          <img src="/logosequipos/alcaldia.png" alt="GAMLP" class="w-16 h-16 mr-4">
+          <div class="text-left">
+            <h1 class="text-5xl font-display font-bold bg-gradient-bolivia bg-clip-text text-transparent animate-glow">
+              Equipos Participantes
+            </h1>
+            <p class="text-lapaz-turquoise font-semibold">Torneo Oficial GAMLP</p>
+          </div>
+        </div>
+        
+        <p class="text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
+          Conoce a los valientes equipos bolivianos que competirán por la gloria en el torneo oficial 
+          de Dota 2 organizado por el Gobierno Autónomo Municipal de La Paz
+        </p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+          <div class="bg-lapaz-dark/70 backdrop-blur-md rounded-lg p-6 border border-lapaz-gold/20">
+            <div class="text-3xl font-bold text-lapaz-gold mb-2">{teams.length}</div>
+            <div class="text-lapaz-turquoise">Equipos Registrados</div>
+          </div>
+          <div class="bg-lapaz-dark/70 backdrop-blur-md rounded-lg p-6 border border-lapaz-pink/20">
+            <div class="text-3xl font-bold text-lapaz-pink mb-2">4</div>
+            <div class="text-gray-300">Grupos de Competencia</div>
+          </div>
+          <div class="bg-lapaz-dark/70 backdrop-blur-md rounded-lg p-6 border border-lapaz-turquoise/20">
+            <div class="text-3xl font-bold text-lapaz-turquoise mb-2">100%</div>
+            <div class="text-gray-300">Equipos Bolivianos</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Filtros por Grupo -->
+    <section class="py-8 bg-lapaz-dark/30">
+      <div class="container mx-auto px-4">
+        <div class="flex flex-wrap justify-center gap-4 mb-8">
+          <button class="group-filter active bg-lapaz-gold/30 hover:bg-lapaz-gold text-white px-6 py-3 rounded-lg transition-all duration-300 border border-lapaz-gold/30" data-group="all">
+            Todos los Equipos
+          </button>
+          <button class="group-filter bg-lapaz-turquoise/20 hover:bg-lapaz-turquoise text-white px-6 py-3 rounded-lg transition-all duration-300 border border-lapaz-turquoise/30" data-group="A">
+            Grupo A
+          </button>
+          <button class="group-filter bg-lapaz-pink/20 hover:bg-lapaz-pink text-white px-6 py-3 rounded-lg transition-all duration-300 border border-lapaz-pink/30" data-group="B">
+            Grupo B
+          </button>
+          <button class="group-filter bg-lapaz-purple/20 hover:bg-lapaz-purple text-white px-6 py-3 rounded-lg transition-all duration-300 border border-lapaz-purple/30" data-group="C">
+            Grupo C
+          </button>
+          <button class="group-filter bg-lapaz-orange/20 hover:bg-lapaz-orange text-white px-6 py-3 rounded-lg transition-all duration-300 border border-lapaz-orange/30" data-group="D">
+            Grupo D
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid de Equipos -->
+    <section class="py-16">
+      <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="teams-grid">
+          {teams.map((team, index) => {
+            const groupColors: {[key: string]: string} = {
+              'A': 'lapaz-turquoise',
+              'B': 'lapaz-pink',
+              'C': 'lapaz-purple',
+              'D': 'lapaz-orange'
+            };
+            const color = groupColors[team.group] || 'lapaz-gold';
+            
+            return (
+              <div class={`team-card bg-lapaz-dark/70 backdrop-blur-md rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-105 border border-${color}/20 opacity-0 animate-float`} 
+                   style={`animation-delay: ${index * 0.05}s`}
+                   data-group={team.group}>
+                
+                {/* Logo del equipo */}
+                <div class={`bg-gradient-to-br from-${color}/20 to-lapaz-primary p-6 text-center relative`}>
+                  <div class="absolute top-2 right-2">
+                    <span class={`text-${color} font-bold text-sm bg-lapaz-dark/50 px-2 py-1 rounded`}>
+                      Grupo {team.group}
+                    </span>
+                  </div>
+                  
+                  <img src={team.logo} alt={team.name} 
+                       class={`w-20 h-20 mx-auto rounded-full border-4 border-${color} shadow-lg object-cover`} 
+                       loading="lazy" 
+                       onerror="this.src='/logosequipos/dota2.png'" />
+                       
+                  <h3 class="text-xl font-display font-bold text-white mt-4 mb-2">{team.name}</h3>
+                  
+                  <div class="flex items-center justify-center text-gray-300">
+                    <span class="text-lg mr-2">🇧🇴</span>
+                    <span class="text-sm font-medium">{team.country}</span>
+                  </div>
+                </div>
+                
+                {/* Información del equipo */}
+                <div class="p-6">
+                  <div class="mb-4">
+                    <p class="text-gray-300 text-sm mb-2">Equipo participante del torneo oficial</p>
+                    <p class="text-gray-400 text-xs">Gobierno Autónomo Municipal de La Paz</p>
+                  </div>
+                  
+                  {/* Botón de detalles */}
+                  <button class={`inline-block w-full text-center bg-${color}/20 hover:bg-${color} hover:text-black text-${color} font-semibold py-2 px-4 rounded transition-all duration-300 border border-${color}/30`}>
+                    Ver Perfil
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  </main>
+  
+  <Footer />
+</Layout>
+
+<script>
+  // Animaciones con Framer Motion se manejarán en el lado del cliente
+  import { animate, stagger } from 'framer-motion';
+  
+  document.addEventListener('DOMContentLoaded', () => {
+    // Animar la aparición de las tarjetas de equipos
+    const teamCards = document.querySelectorAll('.grid > div');
+    
+    animate(teamCards, 
+      { opacity: [0, 1], y: [20, 0] },
+      { delay: stagger(0.1), duration: 0.5, ease: 'easeOut' }
+    );
+  });
+</script>

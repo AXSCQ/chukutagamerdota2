@@ -1,22 +1,35 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+interface Props {
+	title?: string;
+}
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+const { title = "Chukuta Gamer Dota 2 - Torneo La Paz Bolivia" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content="Torneo oficial de Dota 2 organizado por el Gobierno Autónomo Municipal de La Paz, Bolivia. Chukuta Gamer reúne a los mejores equipos bolivianos en una competencia épica con la cultura y colores de La Paz." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    
+    <!-- Fuentes de Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-gradient-to-br from-lapaz-dark via-lapaz-primary to-lapaz-dark text-white font-body antialiased min-h-screen">
+    <!-- Patrón de fondo boliviano -->
+    <div class="fixed inset-0 opacity-5 pointer-events-none">
+      <div class="absolute inset-0 bg-gradient-lapaz bg-300% animate-gradient"></div>
+    </div>
+    
+    <!-- Contenido principal -->
+    <div class="relative z-10">
+      <slot />
+    </div>
+  </body>
+</html>
